@@ -14,7 +14,7 @@ import { LiveFeed } from './components/LiveFeed'
 import { ResultOverlay } from './components/ResultOverlay'
 import { Leaderboard } from './components/Leaderboard'
 
-export default function App() {
+export default function App({ onCopilot }: { onCopilot?: () => void }) {
   const gameRef = useRef<HTMLElement>(null)
 
   const [gridSize, setGridSize] = useState<GridSize>('10x10')
@@ -68,9 +68,9 @@ export default function App() {
       <StarField />
 
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <Nav />
+        <Nav activePage="race" onCopilot={onCopilot} />
 
-        <Hero onStart={() => { scrollToGame() }} />
+        <Hero onStart={() => { scrollToGame() }} onCopilot={onCopilot} />
 
         <motion.section
           ref={gameRef}

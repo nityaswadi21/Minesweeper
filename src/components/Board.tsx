@@ -7,12 +7,13 @@ interface Props {
   isPlayer: boolean
   label: string
   color: string
+  accentRgb?: string  // overrides the blue/red border+shadow with a custom rgb triple
   explodedCell?: { r: number; c: number } | null
   onReveal?: (r: number, c: number) => void
   onFlag?: (r: number, c: number) => void
 }
 
-export function Board({ board, isPlayer, label, color, explodedCell, onReveal, onFlag }: Props) {
+export function Board({ board, isPlayer, label, color, accentRgb, explodedCell, onReveal, onFlag }: Props) {
   const rows = board.length
   const cols = rows > 0 ? board[0].length : 0
 
@@ -43,10 +44,14 @@ export function Board({ board, isPlayer, label, color, explodedCell, onReveal, o
       <div
         style={{
           background: 'var(--deep)',
-          border: `1px solid ${isPlayer ? 'rgba(79,195,247,0.2)' : 'rgba(255,107,107,0.2)'}`,
+          border: accentRgb
+            ? `1px solid rgba(${accentRgb},0.2)`
+            : `1px solid ${isPlayer ? 'rgba(79,195,247,0.2)' : 'rgba(255,107,107,0.2)'}`,
           borderRadius: '8px',
           padding: '8px',
-          boxShadow: isPlayer
+          boxShadow: accentRgb
+            ? `0 0 24px rgba(${accentRgb},0.08)`
+            : isPlayer
             ? '0 0 24px rgba(79,195,247,0.08)'
             : '0 0 24px rgba(255,107,107,0.08)',
         }}

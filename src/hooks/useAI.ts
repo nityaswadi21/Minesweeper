@@ -96,6 +96,9 @@ export function useAI(
   const elapsedRef = useRef(elapsedMs)
   elapsedRef.current = elapsedMs
 
+  const hooksRef = useRef(hooks)
+  hooksRef.current = hooks
+
   useEffect(() => {
     if (state.status !== 'playing' || !state.minesPlaced) return
 
@@ -105,7 +108,7 @@ export function useAI(
 
       if (aiLevel === 'Rookie') {
         const pick = pickRandom(board, rows, cols)
-        if (pick) hooks.aiReveal(pick.r, pick.c, 'AI scanning randomly...', elapsedRef.current)
+        if (pick) hooksRef.current.aiReveal(pick.r, pick.c, 'AI scanning randomly...', elapsedRef.current)
         return
       }
 
@@ -115,7 +118,7 @@ export function useAI(
       // Flag deduced mines first
       for (const m of mines) {
         if (!board[m.r][m.c].flagged && !board[m.r][m.c].revealed) {
-          hooks.aiFlag(m.r, m.c)
+          hooksRef.current.aiFlag(m.r, m.c)
           return
         }
       }
@@ -123,7 +126,7 @@ export function useAI(
       // Reveal safe cells
       for (const s of safe) {
         if (!board[s.r][s.c].revealed && !board[s.r][s.c].flagged) {
-          hooks.aiReveal(s.r, s.c, 'AI Deduced safe cell', elapsedRef.current)
+          hooksRef.current.aiReveal(s.r, s.c, 'AI Deduced safe cell', elapsedRef.current)
           return
         }
       }
@@ -131,13 +134,13 @@ export function useAI(
       // Fallback
       if (aiLevel === 'Oracle') {
         const pick = probabilityPick(board, rows, cols) ?? pickRandom(board, rows, cols)
-        if (pick) hooks.aiReveal(pick.r, pick.c, 'AI Probability analysis...', elapsedRef.current)
+        if (pick) hooksRef.current.aiReveal(pick.r, pick.c, 'AI Probability analysis...', elapsedRef.current)
       } else {
         const pick = pickRandom(board, rows, cols)
-        if (pick) hooks.aiReveal(pick.r, pick.c, 'AI scanning randomly...', elapsedRef.current)
+        if (pick) hooksRef.current.aiReveal(pick.r, pick.c, 'AI scanning randomly...', elapsedRef.current)
       }
     }, interval)
 
     return () => clearInterval(id)
-  }, [state.status, state.minesPlaced, state.aiBoard, aiLevel, rows, cols, hooks])
+  }, [state.status, state.minesPlaced, state.aiBoard, aiLevel, rows, cols])
 }

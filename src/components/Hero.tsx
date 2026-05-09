@@ -1,8 +1,124 @@
-import { motion } from 'framer-motion'
+import { useState, useRef, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const words = ['RACE', 'THE', 'MACHINE']
 
-export function Hero({ onStart }: { onStart: () => void }) {
+interface PopoverOption {
+  icon: string
+  title: string
+  description: string
+  onClick: () => void
+}
+
+function ModePopover({ options, onClose }: { options: PopoverOption[]; onClose: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.18 }}
+      style={{
+        position: 'absolute',
+        top: 'calc(100% + 8px)',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        background: 'var(--deep)',
+        border: '1px solid var(--panel-border)',
+        borderRadius: '4px',
+        minWidth: '290px',
+        zIndex: 100,
+        overflow: 'hidden',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+      }}
+    >
+      {options.map((opt, i) => (
+        <div key={i}>
+          {i > 0 && (
+            <div style={{ height: '1px', background: 'var(--panel-border)' }} />
+          )}
+          <button
+            onClick={() => { onClose(); opt.onClick() }}
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.75rem',
+              width: '100%',
+              padding: '0.85rem 1rem',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              textAlign: 'left',
+              transition: 'background 0.12s',
+            }}
+            onMouseEnter={e => {
+              (e.currentTarget as HTMLButtonElement).style.background = 'rgba(79,195,247,0.08)'
+            }}
+            onMouseLeave={e => {
+              (e.currentTarget as HTMLButtonElement).style.background = 'transparent'
+            }}
+          >
+            <span style={{ fontSize: '1.1rem', flexShrink: 0, marginTop: '1px' }}>{opt.icon}</span>
+            <div>
+              <div
+                style={{
+                  fontFamily: 'Orbitron, sans-serif',
+                  fontWeight: 700,
+                  fontSize: '0.7rem',
+                  letterSpacing: '0.12em',
+                  color: 'var(--text)',
+                  marginBottom: '3px',
+                }}
+              >
+                {opt.title}
+              </div>
+              <div
+                style={{
+                  fontFamily: 'Space Mono, monospace',
+                  fontSize: '0.65rem',
+                  color: 'var(--muted)',
+                  lineHeight: 1.5,
+                }}
+              >
+                {opt.description}
+              </div>
+            </div>
+          </button>
+        </div>
+      ))}
+    </motion.div>
+  )
+}
+
+export function Hero({ onStart, onCopilot }: { onStart: () => void; onCopilot?: () => void }) {
+  const [popoverOpen, setPopoverOpen] = useState(false)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!popoverOpen) return
+    function handleMouseDown(e: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setPopoverOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleMouseDown)
+    return () => document.removeEventListener('mousedown', handleMouseDown)
+  }, [popoverOpen])
+
+  const popoverOptions: PopoverOption[] = [
+    {
+      icon: '⚔',
+      title: 'Enter the Race',
+      description: 'You vs AI. First to clear wins.',
+      onClick: onStart,
+    },
+    {
+      icon: '🤝',
+      title: 'AI Co-pilot',
+      description: 'You + AI vs a harder board. Survive longer.',
+      onClick: () => onCopilot?.(),
+    },
+  ]
+
   return (
     <section
       style={{
@@ -105,6 +221,43 @@ export function Hero({ onStart }: { onStart: () => void }) {
       >
         Enter the Race
       </motion.button>
+
+      {/* START PLAYING button + popover */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.0, duration: 0.4 }}
+        ref={wrapperRef}
+        style={{ position: 'relative', marginTop: '0.75rem' }}
+      >
+        <button
+          onClick={() => setPopoverOpen(p => !p)}
+          style={{
+            fontFamily: 'Orbitron, sans-serif',
+            fontWeight: 700,
+            fontSize: '0.72rem',
+            letterSpacing: '0.15em',
+            color: 'var(--blue)',
+            background: 'transparent',
+            border: '1px solid rgba(79,195,247,0.4)',
+            borderRadius: '8px',
+            padding: '0.6rem 1.8rem',
+            cursor: 'pointer',
+            textTransform: 'uppercase',
+          }}
+        >
+          Start Playing {popoverOpen ? '▴' : '▾'}
+        </button>
+
+        <AnimatePresence>
+          {popoverOpen && (
+            <ModePopover
+              options={popoverOptions}
+              onClose={() => setPopoverOpen(false)}
+            />
+          )}
+        </AnimatePresence>
+      </motion.div>
 
       <motion.div
         initial={{ opacity: 0 }}

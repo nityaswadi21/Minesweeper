@@ -2,6 +2,28 @@ export type GridSize = '8x8' | '10x10' | '12x12'
 export type AILevel = 'Rookie' | 'Detective' | 'Oracle'
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'won' | 'lost'
 
+export type CopilotGridSize = 'Easy' | 'Medium' | 'Hard'
+export type CopilotSpeed = 'Cautious' | 'Balanced' | 'Aggressive'
+
+export interface CopilotGridConfig {
+  rows: number
+  cols: number
+  mines: number
+  label: string
+}
+
+export const COPILOT_GRID_CONFIGS: Record<CopilotGridSize, CopilotGridConfig> = {
+  Easy:   { rows: 10, cols: 10, mines: 20, label: 'Easy 10×10 · 20 mines' },
+  Medium: { rows: 12, cols: 12, mines: 30, label: 'Medium 12×12 · 30 mines' },
+  Hard:   { rows: 16, cols: 16, mines: 50, label: 'Hard 16×16 · 50 mines' },
+}
+
+export const COPILOT_SPEEDS: Record<CopilotSpeed, number> = {
+  Cautious:   1200,
+  Balanced:   750,
+  Aggressive: 400,
+}
+
 export interface GridConfig {
   rows: number
   cols: number

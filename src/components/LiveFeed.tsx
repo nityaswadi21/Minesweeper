@@ -7,7 +7,10 @@ const kindColor: Record<FeedEvent['kind'], string> = {
   system: 'var(--muted)',
 }
 
-export function LiveFeed({ events }: { events: FeedEvent[] }) {
+export function LiveFeed({ events, aiColor }: { events: FeedEvent[]; aiColor?: string }) {
+  const resolvedKindColor = aiColor
+    ? { ...kindColor, ai: aiColor }
+    : kindColor
   return (
     <div
       style={{
@@ -38,7 +41,7 @@ export function LiveFeed({ events }: { events: FeedEvent[] }) {
             style={{
               fontFamily: 'Space Mono, monospace',
               fontSize: '0.7rem',
-              color: kindColor[ev.kind],
+              color: resolvedKindColor[ev.kind],
               flexShrink: 0,
             }}
           >
