@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Start-Process \"c:\\\\Users\\\\Nitya\\\\OneDrive\\\\Desktop\\\\Minesweeper\\\\minerace.html\")",
+      "PowerShell(Start-Process \"c:\\\\Users\\\\Nitya\\\\OneDrive\\\\Desktop\\\\Minesweeper\\\\minerace.html\")",
+      "Bash(Get-ChildItem \"c:\\\\Users\\\\Nitya\\\\OneDrive\\\\Desktop\\\\Minesweeper\" -Force)",
+      "Bash(ls -la \"/mnt/c/Users/Nitya/OneDrive/Desktop/Minesweeper\" 2>&1)",
+      "Read(//mnt/c/Users/Nitya/OneDrive/Desktop/**)"
+    ]
+  }
+}
